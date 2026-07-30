@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4f5f7">
+<title>Budget</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+:root{
+  --bg:#f4f5f7; --card:#ffffff; --border:#e5e7eb; --border-strong:#d1d5db;
+  --text:#111827; --text-2:#6b7280; --text-3:#9ca3af;
+  --accent:#2563eb; --accent-bg:#eff4ff;
+  --green:#16a34a; --green-bg:#f0fdf4;
+  --red:#dc2626; --red-bg:#fef2f2;
+  --amber:#d97706; --amber-bg:#fffbeb;
+}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:var(--text);padding-bottom:76px;}
+.wrap{max-width:480px;margin:0 auto;padding:18px 14px 24px;}
+.topbar{position:sticky;top:0;background:var(--bg);padding:4px 0 14px;z-index:5;}
+.topbar h1{font-size:20px;font-weight:700;margin:0;}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:12px;}
+.card-title{font-size:13px;font-weight:600;color:var(--text-2);margin-bottom:10px;text-transform:uppercase;letter-spacing:0.4px;}
+.hint{font-size:12px;color:var(--text-3);margin:-4px 0 10px;line-height:1.5;}
+.row{display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap;}
+.row:last-child{margin-bottom:0;}
+input,select{flex:1;background:#fff;border:1px solid var(--border-strong);border-radius:8px;color:var(--text);padding:10px 11px;font-size:14px;min-width:0;}
+input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-bg);}
+button{border:none;border-radius:8px;padding:10px 14px;font-weight:600;font-size:13px;cursor:pointer;white-space:nowrap;background:var(--accent);color:#fff;}
+button:active{transform:scale(0.98);}
+button.secondary{background:var(--accent-bg);color:var(--accent);}
+button.ghost{background:transparent;color:var(--text-2);border:1px solid var(--border-strong);}
+button.danger{background:var(--red-bg);color:var(--red);}
+button.small{padding:6px 10px;font-size:12px;}
+
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:4px;}
+.stat{background:var(--accent-bg);border-radius:12px;padding:12px 14px;}
+.stat.loan{background:#f5f3ff;}
+.stat.debt{background:var(--red-bg);}
+.stat.safe{background:var(--green-bg);}
+.stat .label{font-size:11px;color:var(--text-2);text-transform:uppercase;letter-spacing:0.3px;margin-bottom:4px;}
+.stat .val{font-size:20px;font-weight:700;}
+.stat.loan .val{color:#7c3aed;}
+.stat.debt .val{color:var(--red);}
+.stat.safe .val{color:var(--green);}
+.stat.personal .val{color:var(--accent);}
+
+.hero{text-align:center;padding:6px 0 16px;}
+.hero .label{font-size:12px;color:var(--text-2);text-transform:uppercase;letter-spacing:0.5px;}
+.hero .val{font-size:38px;font-weight:800;margin-top:4px;}
+
+.cat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.cat-box{background:var(--bg);border-radius:10px;padding:10px;text-align:center;}
+.cat-box .label{font-size:10px;color:var(--text-2);text-transform:uppercase;letter-spacing:0.3px;}
+.cat-box .amt{font-size:15px;font-weight:700;margin-top:4px;}
+
+.result{margin-top:10px;padding:11px 12px;border-radius:10px;font-size:13px;line-height:1.5;display:none;}
+.result.ok{background:var(--green-bg);color:#15803d;display:block;}
+.result.no{background:var(--red-bg);color:#b91c1c;display:block;}
+
+.entry{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--border);gap:8px;}
+.entry:last-child{border-bottom:none;}
+.entry .desc{font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;}
+.entry .sub{font-size:11px;color:var(--text-3);}
+.entry .meta{display:flex;gap:8px;align-items:center;flex-shrink:0;}
+.tag{font-size:9.5px;text-transform:uppercase;color:var(--text-2);background:var(--bg);padding:3px 7px;border-radius:6px;font-weight:600;letter-spacing:0.2px;}
+.amt-pos{color:var(--green);font-weight:600;font-size:13.5px;}
+.amt-neg{color:var(--red);font-weight:600;font-size:13.5px;}
+.empty{font-size:13px;color:var(--text-3);text-align:center;padding:14px 0;}
+.del{background:none;border:none;color:var(--text-3);cursor:pointer;font-size:15px;padding:0 2px;}
+.del:hover{color:var(--red);}
+.hidden{display:none !important;}
+
+.bill-card{border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px;}
+.bill-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:2px;}
+.bill-name{font-weight:700;font-size:14px;}
+.bill-amt{font-weight:700;font-size:14px;}
+.bill-meta{font-size:11.5px;color:var(--text-2);margin-bottom:10px;}
+.badge{display:inline-block;font-size:10px;padding:2px 7px;border-radius:6px;font-weight:600;margin-left:6px;}
+.badge.fixed{background:var(--accent-bg);color:var(--accent);}
+.badge.variable{background:var(--amber-bg);color:var(--amber);}
+.bill-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;}
+.history{margin-top:8px;border-top:1px dashed var(--border);padding-top:8px;}
+.history-item{display:flex;justify-content:space-between;font-size:12.5px;padding:4px 0;}
+
+.goal-card{border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px;}
+.goal-top{display:flex;justify-content:space-between;font-size:14px;font-weight:600;margin-bottom:8px;}
+.goal-track{height:8px;border-radius:4px;background:var(--bg);overflow:hidden;margin-bottom:10px;}
+.goal-fill{height:100%;background:var(--green);}
+
+table.forecast{width:100%;border-collapse:collapse;font-size:12.5px;}
+table.forecast th{text-align:left;color:var(--text-3);font-weight:600;font-size:10.5px;text-transform:uppercase;padding-bottom:6px;}
+table.forecast td{padding:6px 0;border-top:1px solid var(--border);}
+
+.tabbar{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--border);display:flex;z-index:10;}
+.tabbtn{flex:1;background:none;border:none;padding:11px 4px 9px;color:var(--text-3);font-size:11.5px;font-weight:600;border-radius:0;}
+.tabbtn.active{color:var(--accent);}
+.tab-panel{display:none;}
+.tab-panel.active{display:block;}
+
+.setup-card{max-width:420px;margin:40px auto;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar"><h1>Budget</h1></div>
+
+  <div id="setupCard" class="card setup-card">
+    <div class="card-title">First-time setup</div>
+    <div class="hint">Enter your starting balances and your loan deposit. You'll add bills and goals after this.</div>
+    <div class="row"><input type="number" id="setupPersonal" placeholder="Personal account balance ($)"></div>
+    <div class="row"><input type="number" id="setupLoan" placeholder="Loan account balance ($)"></div>
+    <div class="row"><input type="number" id="setupLoanWeekly" placeholder="Fixed loan amount every Tuesday ($)"></div>
+    <div class="row"><button id="setupBtn" style="width:100%;">Start tracking</button></div>
+  </div>
+
+  <div id="mainUI" class="hidden">
+
+    <div id="tab-overview" class="tab-panel active">
+      <div class="card">
+        <div class="hero">
+          <div class="label">Safe to spend (personal)</div>
+          <div class="val" id="heroPersonal">$0.00</div>
+        </div>
+        <div class="stat-grid">
+          <div class="stat personal"><div class="label">Personal</div><div class="val" id="statPersonal">$0.00</div></div>
+          <div class="stat loan"><div class="label">Loan balance</div><div class="val" id="statLoan">$0.00</div></div>
+          <div class="stat safe"><div class="label">Safe to spend (loan)</div><div class="val" id="statSafeLoan">$0.00</div></div>
+          <div class="stat debt"><div class="label">Loan debt so far</div><div class="val" id="statDebt">$0.00</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">This week's spending</div>
+        <div class="cat-grid">
+          <div class="cat-box"><div class="label">Food</div><div class="amt" id="catFood">$0.00</div></div>
+          <div class="cat-box"><div class="label">Hobbies</div><div class="amt" id="catHobbies">$0.00</div></div>
+          <div class="cat-box"><div class="label">Misc</div><div class="amt" id="catMisc">$0.00</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Can I afford this?</div>
+        <div class="hint">Checked against your personal balance only.</div>
+        <div class="row">
+          <input type="text" id="checkDesc" placeholder="what do you want to buy?">
+          <input type="number" id="checkAmt" placeholder="amount" style="max-width:100px;">
+        </div>
+        <div class="row"><button id="checkBtn" style="width:100%;">Check</button></div>
+        <div class="result" id="checkResult"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Log a purchase</div>
+        <div class="row"><input type="text" id="expDesc" placeholder="description"></div>
+        <div class="row">
+          <input type="number" id="expAmt" placeholder="amount" style="max-width:90px;">
+          <select id="expCat"><option value="food">Food</option><option value="hobbies">Hobbies</option><option value="misc">Misc</option></select>
+          <select id="expAccount"><option value="personal">Personal</option><option value="loan">Loan</option></select>
+        </div>
+        <div class="row"><button id="expBtn" style="width:100%;">Add purchase</button></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Log personal income</div>
+        <div class="hint">Treated as a bonus \u2014 not used in projections.</div>
+        <div class="row">
+          <input type="text" id="incDesc" placeholder="description">
+          <input type="number" id="incAmt" placeholder="amount" style="max-width:100px;">
+        </div>
+        <div class="row"><button id="incBtn" style="width:100%;">Add income</button></div>
+      </div>
+    </div>
+
+    <div id="tab-bills" class="tab-panel">
+      <div class="card">
+        <div class="card-title">Bills</div>
+        <div class="hint">Fixed bills auto-deduct on schedule. Variable bills only deduct when you log a real payment.</div>
+        <div id="billsList"></div>
+        <div class="row"><input type="text" id="billName" placeholder="bill name"></div>
+        <div class="row">
+          <input type="number" id="billAmt" placeholder="amount" style="max-width:90px;">
+          <select id="billFreq"><option value="weekly">Weekly</option><option value="fortnightly">Fortnightly</option><option value="monthly">Monthly</option></select>
+        </div>
+        <div class="row">
+          <select id="billAccount"><option value="loan">Loan</option><option value="personal">Personal</option></select>
+          <select id="billType"><option value="fixed">Fixed</option><option value="variable">Variable</option></select>
+        </div>
+        <div class="row"><button id="addBillBtn" style="width:100%;">Add bill</button></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Loan balance forecast</div>
+        <div class="hint">Projected loan balance over the next 8 weeks, after deposits and loan-account bills.</div>
+        <table class="forecast" id="forecastTable"></table>
+      </div>
+    </div>
+
+    <div id="tab-goals" class="tab-panel">
+      <div class="card">
+        <div class="card-title">Savings goals</div>
+        <div id="goalsList"></div>
+        <div class="row">
+          <input type="text" id="goalName" placeholder="goal name">
+          <input type="number" id="goalTarget" placeholder="target $" style="max-width:90px;">
+        </div>
+        <div class="row"><button id="addGoalBtn" style="width:100%;">Add goal</button></div>
+      </div>
+    </div>
+
+    <div id="tab-activity" class="tab-panel">
+      <div class="card">
+        <div class="card-title">Recent activity</div>
+        <div id="log"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Data</div>
+        <div class="row">
+          <button class="ghost" id="exportBtn" style="flex:1;">Export data</button>
+          <button class="ghost" id="importBtn" style="flex:1;">Import data</button>
+        </div>
+        <input type="file" id="importFile" accept="application/json" class="hidden">
+        <div class="row" style="margin-top:10px;">
+          <span class="hint" id="statusText" style="margin:0;">saved on this device</span>
+        </div>
+        <div class="row"><button class="danger" id="resetBtn" style="width:100%;">Reset everything</button></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div id="tabbar" class="tabbar hidden">
+  <button class="tabbtn active" data-tab="overview">Overview</button>
+  <button class="tabbtn" data-tab="bills">Bills</button>
+  <button class="tabbtn" data-tab="goals">Goals</button>
+  <button class="tabbtn" data-tab="activity">Activity</button>
+</div>
+
+<script>
+const STORAGE_KEY = 'budget-meter-v4';
+let state = null;
+
+function uid(){ return Date.now() + Math.floor(Math.random()*1000); }
+function todayISO(d){ return d.toISOString().slice(0,10); }
+function fmt(n){ const s = n<0?'-':''; return s+'$'+Math.abs(n).toFixed(2); }
+function escapeHtml(str){ const div = document.createElement('div'); div.textContent = str; return div.innerHTML; }
+
+function mostRecentTuesdayOnOrBefore(date){
+  const d = new Date(date); const day = d.getDay();
+  let diff = day - 2; if(diff < 0) diff += 7;
+  d.setDate(d.getDate() - diff); d.setHours(0,0,0,0); return d;
+}
+function nextTuesdayAfter(date){
+  const d = new Date(date);
+  do{ d.setDate(d.getDate()+1); }while(d.getDay() !== 2);
+  d.setHours(0,0,0,0); return d;
+}
+function frequencyDays(freq){ if(freq==='weekly') return 7; if(freq==='fortnightly') return 14; return null; }
+function addMonths(date,n){ const d=new Date(date); d.setMonth(d.getMonth()+n); return d; }
+
+function billAverage(bill){
+  if(bill.log && bill.log.length){
+    const sum = bill.log.reduce((a,e)=>a+e.amount,0);
+    return sum / bill.log.length;
+  }
+  return bill.amount;
+}
+function weeklyEquivalent(bill){
+  const amt = bill.type === 'variable' ? billAverage(bill) : bill.amount;
+  if(bill.frequency==='weekly') return amt;
+  if(bill.frequency==='fortnightly') return amt/2;
+  return amt * 12/52;
+}
+
+function load(){
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if(raw){
+    state = JSON.parse(raw);
+    state.bills.forEach(b => { if(!b.type) b.type='fixed'; if(!b.log) b.log=[]; });
+    state.goals = state.goals || [];
+    state.goals.forEach(g => { if(!g.contributions) g.contributions = g.saved ? [{id:uid(),date:todayISO(new Date()),amount:g.saved,account:'personal'}] : []; delete g.saved; });
+    processRecurring();
+    showMain();
+  } else {
+    document.getElementById('setupCard').classList.remove('hidden');
+  }
+}
+function save(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+function processRecurring(){
+  const today = new Date(); today.setHours(0,0,0,0);
+  let cursor = nextTuesdayAfter(new Date(state.lastLoanDate));
+  while(cursor <= today){
+    state.loanBalance += state.weeklyLoan;
+    state.totalLoanReceived += state.weeklyLoan;
+    state.lastLoanDate = todayISO(cursor);
+    cursor = nextTuesdayAfter(cursor);
+  }
+  state.bills.forEach(bill => {
+    if(bill.type !== 'fixed') return;
+    if(!bill.lastProcessedDate) bill.lastProcessedDate = state.lastLoanDate;
+    const amt = bill.amount;
+    if(bill.frequency === 'monthly'){
+      let next = addMonths(new Date(bill.lastProcessedDate),1);
+      while(next <= today){
+        if(bill.account==='loan') state.loanBalance -= amt; else state.personalBalance -= amt;
+        bill.lastProcessedDate = todayISO(next);
+        next = addMonths(next,1);
+      }
+    } else {
+      const days = frequencyDays(bill.frequency);
+      let next = new Date(bill.lastProcessedDate); next.setDate(next.getDate()+days);
+      while(next <= today){
+        if(bill.account==='loan') state.loanBalance -= amt; else state.personalBalance -= amt;
+        bill.lastProcessedDate = todayISO(next);
+        next = new Date(next); next.setDate(next.getDate()+days);
+      }
+    }
+  });
+  save();
+}
+
+document.getElementById('setupBtn').addEventListener('click', () => {
+  const personal = parseFloat(document.getElementById('setupPersonal').value) || 0;
+  const loan = parseFloat(document.getElementById('setupLoan').value) || 0;
+  const weeklyLoan = parseFloat(document.getElementById('setupLoanWeekly').value) || 0;
+  const today = todayISO(new Date());
+  state = { personalBalance:personal, loanBalance:loan, weeklyLoan:weeklyLoan, totalLoanReceived:loan,
+    lastLoanDate:today, bills:[], goals:[], log:[] };
+  save();
+  document.getElementById('setupCard').classList.add('hidden');
+  showMain();
+});
+
+function showMain(){
+  document.getElementById('mainUI').classList.remove('hidden');
+  document.getElementById('tabbar').classList.remove('hidden');
+  render();
+}
+
+document.querySelectorAll('.tabbtn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tabbtn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-'+btn.dataset.tab).classList.add('active');
+    window.scrollTo(0,0);
+  });
+});
+
+function render(){
+  document.getElementById('heroPersonal').textContent = fmt(state.personalBalance);
+  document.getElementById('statPersonal').textContent = fmt(state.personalBalance);
+  document.getElementById('statLoan').textContent = fmt(state.loanBalance);
+  document.getElementById('statSafeLoan').textContent = fmt(state.loanBalance);
+  document.getElementById('statDebt').textContent = fmt(state.totalLoanReceived - state.loanBalance);
+
+  renderBills();
+  renderForecast();
+  renderGoals();
+
+  const weekStart = mostRecentTuesdayOnOrBefore(new Date());
+  const sums = { food:0, hobbies:0, misc:0 };
+  state.log.forEach(e => { if(e.type==='expense' && new Date(e.date)>=weekStart) sums[e.category]=(sums[e.category]||0)+e.amount; });
+  document.getElementById('catFood').textContent = fmt(sums.food);
+  document.getElementById('catHobbies').textContent = fmt(sums.hobbies);
+  document.getElementById('catMisc').textContent = fmt(sums.misc);
+
+  const log = document.getElementById('log');
+  const items = state.log.slice().reverse().slice(0,50);
+  if(items.length===0){ log.innerHTML = '<div class="empty">nothing logged yet</div>'; }
+  else{
+    log.innerHTML = items.map(e => {
+      const tag = e.type==='income' ? 'income' : (e.category||'expense');
+      const cls = e.type==='income' ? 'amt-pos' : 'amt-neg';
+      const sign = e.type==='income' ? '+' : '-';
+      return '<div class="entry"><span class="desc">'+escapeHtml(e.desc)+'</span>'+
+        '<span class="meta"><span class="tag">'+tag+'</span><span class="'+cls+'">'+sign+fmt(e.amount)+'</span>'+
+        '<button class="del" data-id="'+e.id+'">\u2715</button></span></div>';
+    }).join('');
+    log.querySelectorAll('.del').forEach(b=>b.addEventListener('click', ()=>removeEntry(b.dataset.id)));
+  }
+}
+
+function renderBills(){
+  const el = document.getElementById('billsList');
+  if(state.bills.length===0){ el.innerHTML = '<div class="empty">no bills added yet</div>'; return; }
+  el.innerHTML = state.bills.map(b => {
+    const displayAmt = b.type==='variable' ? billAverage(b) : b.amount;
+    const badge = '<span class="badge '+b.type+'">'+b.type+'</span>';
+    let historyHtml = '';
+    if(b.type==='variable'){
+      if(b.log && b.log.length){
+        historyHtml = '<div class="history">' + b.log.slice().reverse().map(h =>
+          '<div class="history-item"><span>'+h.date+'</span><span>'+fmt(h.amount)+
+          ' <button class="del" data-hist="'+b.id+':'+h.id+'">\u2715</button></span></div>'
+        ).join('') + '</div>';
+      } else {
+        historyHtml = '<div class="hint" style="margin:6px 0 0;">no payments logged yet \u2014 using estimate for forecasts</div>';
+      }
+    }
+    const actionsHtml = b.type==='fixed'
+      ? '<input type="number" placeholder="edit amount" data-editamt="'+b.id+'" style="max-width:100px;">'+
+        '<button class="small secondary" data-saveamt="'+b.id+'">Save</button>'
+      : '<input type="number" placeholder="log payment" data-logamt="'+b.id+'" style="max-width:100px;">'+
+        '<button class="small secondary" data-log="'+b.id+'">Log payment</button>';
+    return '<div class="bill-card">'+
+      '<div class="bill-top"><span class="bill-name">'+escapeHtml(b.name)+badge+'</span><span class="bill-amt">'+fmt(displayAmt)+'</span></div>'+
+      '<div class="bill-meta">'+b.frequency+' \u00b7 '+b.account+'</div>'+
+      '<div class="bill-actions">'+actionsHtml+'<button class="small ghost" data-delbill="'+b.id+'">Remove</button></div>'+
+      historyHtml+
+      '</div>';
+  }).join('');
+
+  el.querySelectorAll('[data-saveamt]').forEach(btn => btn.addEventListener('click', () => {
+    const id = btn.dataset.saveamt;
+    const val = parseFloat(el.querySelector('[data-editamt="'+id+'"]').value);
+    if(!isNaN(val) && val>=0){ state.bills.find(b=>String(b.id)===String(id)).amount = val; save(); render(); }
+  }));
+  el.querySelectorAll('[data-log]').forEach(btn => btn.addEventListener('click', () => {
+    const id = btn.dataset.log;
+    const val = parseFloat(el.querySelector('[data-logamt="'+id+'"]').value);
+    if(!isNaN(val) && val>0){
+      const bill = state.bills.find(b=>String(b.id)===String(id));
+      if(bill.account==='loan') state.loanBalance -= val; else state.personalBalance -= val;
+      bill.log = bill.log || [];
+      bill.log.push({ id:uid(), date: todayISO(new Date()), amount: val });
+      if(bill.log.length>12) bill.log.shift();
+      save(); render();
+    }
+  }));
+  el.querySelectorAll('[data-hist]').forEach(btn => btn.addEventListener('click', () => {
+    const [billId, histId] = btn.dataset.hist.split(':');
+    const bill = state.bills.find(b=>String(b.id)===String(billId));
+    const entry = bill.log.find(h=>String(h.id)===String(histId));
+    if(!entry) return;
+    if(bill.account==='loan') state.loanBalance += entry.amount; else state.personalBalance += entry.amount;
+    bill.log = bill.log.filter(h=>String(h.id)!==String(histId));
+    save(); render();
+  }));
+  el.querySelectorAll('[data-delbill]').forEach(btn => btn.addEventListener('click', () => {
+    if(confirm('Remove this bill? Past deductions already made will stay as they are \u2014 only future tracking stops.')){
+      state.bills = state.bills.filter(b=>String(b.id)!==String(btn.dataset.delbill));
+      save(); render();
+    }
+  }));
+}
+
+document.getElementById('addBillBtn').addEventListener('click', () => {
+  const name = document.getElementById('billName').value.trim();
+  const amt = parseFloat(document.getElementById('billAmt').value);
+  const freq = document.getElementById('billFreq').value;
+  const account = document.getElementById('billAccount').value;
+  const type = document.getElementById('billType').value;
+  if(!name || isNaN(amt) || amt<=0) return;
+  state.bills.push({ id:uid(), name, amount:amt, frequency:freq, account, type, log:[], lastProcessedDate: state.lastLoanDate });
+  document.getElementById('billName').value=''; document.getElementById('billAmt').value='';
+  save(); render();
+});
+
+function renderForecast(){
+  const el = document.getElementById('forecastTable');
+  const weeks = 8;
+  let balance = state.loanBalance;
+  let cursor = new Date(state.lastLoanDate);
+  const loanBills = state.bills.filter(b => b.account==='loan');
+  const weeklyBillTotal = loanBills.reduce((sum,b)=>sum+weeklyEquivalent(b),0);
+  let rows = '<tr><th>Week of</th><th>Deposit</th><th>Bills</th><th>Balance</th></tr>';
+  for(let i=0;i<weeks;i++){
+    cursor = nextTuesdayAfter(cursor);
+    balance += state.weeklyLoan;
+    balance -= weeklyBillTotal;
+    rows += '<tr><td>'+cursor.toDateString().slice(4,10)+'</td><td>+'+fmt(state.weeklyLoan)+'</td><td>-'+fmt(weeklyBillTotal)+'</td><td>'+fmt(balance)+'</td></tr>';
+  }
+  el.innerHTML = rows;
+}
+
+function renderGoals(){
+  const el = document.getElementById('goalsList');
+  if(state.goals.length===0){ el.innerHTML = '<div class="empty">no goals yet</div>'; return; }
+  el.innerHTML = state.goals.map(g => {
+    const saved = g.contributions.reduce((a,c)=>a+c.amount,0);
+    const pct = Math.min(100, g.target>0 ? (saved/g.target)*100 : 0);
+    const historyHtml = g.contributions.length ? '<div class="history">' + g.contributions.slice().reverse().map(c =>
+      '<div class="history-item"><span>'+c.date+' \u00b7 '+c.account+'</span><span>'+fmt(c.amount)+
+      ' <button class="del" data-gc="'+g.id+':'+c.id+'">\u2715</button></span></div>').join('') + '</div>' : '';
+    return '<div class="goal-card">'+
+      '<div class="goal-top"><span>'+escapeHtml(g.name)+'</span><span>'+fmt(saved)+' / '+fmt(g.target)+'</span></div>'+
+      '<div class="goal-track"><div class="goal-fill" style="width:'+pct+'%;"></div></div>'+
+      '<div class="bill-actions">'+
+      '<input type="number" placeholder="add $" data-goaladd="'+g.id+'" style="max-width:90px;">'+
+      '<select data-goalacct="'+g.id+'"><option value="personal">Personal</option><option value="loan">Loan</option></select>'+
+      '<button class="small secondary" data-goalbtn="'+g.id+'">Contribute</button>'+
+      '<button class="small ghost" data-goaldel="'+g.id+'">Remove</button>'+
+      '</div>'+historyHtml+
+      '</div>';
+  }).join('');
+
+  el.querySelectorAll('[data-goalbtn]').forEach(btn => btn.addEventListener('click', () => {
+    const id = btn.dataset.goalbtn;
+    const val = parseFloat(el.querySelector('[data-goaladd="'+id+'"]').value);
+    const acct = el.querySelector('[data-goalacct="'+id+'"]').value;
+    if(!isNaN(val) && val>0){
+      const goal = state.goals.find(g=>String(g.id)===String(id));
+      goal.contributions.push({ id:uid(), date:todayISO(new Date()), amount:val, account:acct });
+      if(acct==='loan') state.loanBalance -= val; else state.personalBalance -= val;
+      save(); render();
+    }
+  }));
+  el.querySelectorAll('[data-gc]').forEach(btn => btn.addEventListener('click', () => {
+    const [goalId, cId] = btn.dataset.gc.split(':');
+    const goal = state.goals.find(g=>String(g.id)===String(goalId));
+    const c = goal.contributions.find(x=>String(x.id)===String(cId));
+    if(!c) return;
+    if(c.account==='loan') state.loanBalance += c.amount; else state.personalBalance += c.amount;
+    goal.contributions = goal.contributions.filter(x=>String(x.id)!==String(cId));
+    save(); render();
+  }));
+  el.querySelectorAll('[data-goaldel]').forEach(btn => btn.addEventListener('click', () => {
+    if(confirm('Remove this goal? Any money already contributed will be refunded back to its account.')){
+      const goal = state.goals.find(g=>String(g.id)===String(btn.dataset.goaldel));
+      goal.contributions.forEach(c => { if(c.account==='loan') state.loanBalance += c.amount; else state.personalBalance += c.amount; });
+      state.goals = state.goals.filter(g=>String(g.id)!==String(btn.dataset.goaldel));
+      save(); render();
+    }
+  }));
+}
+
+document.getElementById('addGoalBtn').addEventListener('click', () => {
+  const name = document.getElementById('goalName').value.trim();
+  const target = parseFloat(document.getElementById('goalTarget').value);
+  if(!name || isNaN(target) || target<=0) return;
+  state.goals.push({ id:uid(), name, target, contributions:[] });
+  document.getElementById('goalName').value=''; document.getElementById('goalTarget').value='';
+  save(); render();
+});
+
+function removeEntry(id){
+  const entry = state.log.find(e=>String(e.id)===String(id));
+  if(!entry) return;
+  if(entry.type==='expense'){ if(entry.account==='loan') state.loanBalance += entry.amount; else state.personalBalance += entry.amount; }
+  else { state.personalBalance -= entry.amount; }
+  state.log = state.log.filter(e=>String(e.id)!==String(id));
+  save(); render();
+}
+
+document.getElementById('expBtn').addEventListener('click', () => {
+  const desc = document.getElementById('expDesc').value.trim() || 'purchase';
+  const amt = parseFloat(document.getElementById('expAmt').value);
+  const cat = document.getElementById('expCat').value;
+  const acct = document.getElementById('expAccount').value;
+  if(isNaN(amt) || amt<=0) return;
+  if(acct==='loan') state.loanBalance -= amt; else state.personalBalance -= amt;
+  state.log.push({ id:uid(), type:'expense', desc, amount:amt, category:cat, account:acct, date: todayISO(new Date()) });
+  document.getElementById('expDesc').value=''; document.getElementById('expAmt').value='';
+  save(); render();
+});
+
+document.getElementById('incBtn').addEventListener('click', () => {
+  const desc = document.getElementById('incDesc').value.trim() || 'income';
+  const amt = parseFloat(document.getElementById('incAmt').value);
+  if(isNaN(amt) || amt<=0) return;
+  state.personalBalance += amt;
+  state.log.push({ id:uid(), type:'income', desc, amount:amt, date: todayISO(new Date()) });
+  document.getElementById('incDesc').value=''; document.getElementById('incAmt').value='';
+  save(); render();
+});
+
+document.getElementById('checkBtn').addEventListener('click', () => {
+  const amt = parseFloat(document.getElementById('checkAmt').value);
+  const desc = document.getElementById('checkDesc').value.trim() || 'this';
+  const resultBox = document.getElementById('checkResult');
+  if(isNaN(amt) || amt<=0){ resultBox.className='result'; return; }
+
+  const total = state.personalBalance;
+  if(total >= amt){
+    resultBox.className='result ok';
+    resultBox.textContent = 'Yes \u2014 you have '+fmt(total)+' in personal, '+desc+' fits with '+fmt(total-amt)+' left over.';
+    return;
+  }
+  resultBox.className='result no';
+  resultBox.textContent = 'Not yet \u2014 your personal balance is '+fmt(total)+', short by '+fmt(amt-total)+'. Personal income is irregular so this can\'t reliably be projected forward \u2014 log income when it lands and check again.';
+});
+
+document.getElementById('exportBtn').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify(state,null,2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href=url; a.download='budget-export.json'; a.click();
+  URL.revokeObjectURL(url);
+});
+document.getElementById('importBtn').addEventListener('click', () => document.getElementById('importFile').click());
+document.getElementById('importFile').addEventListener('change', (e) => {
+  const file = e.target.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try{
+      state = JSON.parse(reader.result);
+      state.bills.forEach(b => { if(!b.type) b.type='fixed'; if(!b.log) b.log=[]; });
+      state.goals = state.goals || [];
+      state.goals.forEach(g => { if(!g.contributions) g.contributions=[]; });
+      save();
+      document.getElementById('setupCard').classList.add('hidden');
+      showMain();
+    }catch(err){ alert('Could not read that file.'); }
+  };
+  reader.readAsText(file);
+});
+document.getElementById('resetBtn').addEventListener('click', () => {
+  if(confirm('Clear all balances and history? This cannot be undone.')){ localStorage.removeItem(STORAGE_KEY); location.reload(); }
+});
+
+load();
+if('serviceWorker' in navigator){ navigator.serviceWorker.register('service-worker.js').catch(()=>{}); }
+</script>
+</body>
+</html>
